@@ -1,0 +1,312 @@
+{% load static %}
+
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#0b0d12">
+
+    <title>Barber Aura CRM</title>
+
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+
+    <style>
+        /* ===== PROFIL AVATAR ===== */
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 50%;
+            overflow: hidden;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: linear-gradient(135deg, #1e293b, #334155);
+            color: #ffffff;
+
+            font-size: 15px;
+            font-weight: 700;
+
+            border: 2px solid rgba(255,255,255,.15);
+            box-shadow: 0 4px 15px rgba(0,0,0,.25);
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .user-chip-name {
+            font-weight: 600;
+        }
+
+        /* Telefon ekranida ham chiroyli ko‘rinsin */
+        @media (max-width: 700px) {
+            .user-chip-name {
+                display: none;
+            }
+
+            .user-avatar {
+                width: 36px;
+                height: 36px;
+                min-width: 36px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="ambient a1"></div>
+<div class="ambient a2"></div>
+
+
+<!-- MOBILE TOP -->
+<div class="mobile-top">
+    <button
+        class="icon-btn"
+        onclick="document.body.classList.toggle('menu-open')"
+    >
+        ☰
+    </button>
+
+    <b>✂️ BARBER AURA</b>
+
+    <a class="icon-btn" href="{% url 'public_booking' %}">
+        ＋
+    </a>
+</div>
+
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <div class="brand">
+        <span>✂️</span>
+
+        <div>
+            <b>BARBER</b>
+            <small>AURA CRM</small>
+        </div>
+    </div>
+
+
+    <nav>
+
+        {% if request.user.is_authenticated %}
+
+            <a href="{% url 'dashboard' %}">
+                ⌂
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{% if role == 'barber' %}{% url 'barber_appointments' %}{% else %}{% url 'appointments' %}{% endif %}">
+                ◷
+                <span>Navbatlar</span>
+            </a>
+
+        {% endif %}
+
+
+        <a href="{% url 'public_booking' %}">
+            ✦
+            <span>Online bron</span>
+        </a>
+
+
+        {% if request.user.is_authenticated %}
+
+            {% if role != 'barber' %}
+
+                <a href="{% url 'customers' %}">
+                    ♙
+                    <span>Mijozlar</span>
+                </a>
+
+                <a href="{% url 'barbers' %}">
+                    ✂️
+                    <span>Sartaroshlar</span>
+                </a>
+
+                <a href="{% url 'services' %}">
+                    ◈
+                    <span>Xizmatlar</span>
+                </a>
+
+                <a href="{% url 'payments' %}">
+                    ＄
+                    <span>To‘lovlar</span>
+                </a>
+
+                <a href="{% url 'settlements' %}">
+                    💸
+                    <span>Barber hisob-kitobi</span>
+                </a>
+
+                <a href="{% url 'expenses' %}">
+                    ↘️
+                    <span>Xarajatlar</span>
+                </a>
+
+                <a href="{% url 'reports' %}">
+                    ◒
+                    <span>Hisobotlar</span>
+                </a>
+
+            {% endif %}
+
+
+            <a href="{% url 'assistant' %}">
+                ✦
+                <span>Mini Chat</span>
+            </a>
+            <a href="{% url 'profile' %}">
+                ◉
+                <span>Profilim</span>
+            </a>
+
+        {% endif %}
+
+    </nav>
+
+
+    <div class="side-bottom">
+
+        <a href="/admin/">
+            ⚙️ Admin
+        </a>
+
+        {% if request.user.is_authenticated %}
+
+            <a href="{% url 'logout' %}">
+                ⇥ Chiqish
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'login' %}">
+                ⇥ Kirish
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</aside>
+
+
+<!-- MAIN -->
+<main class="main">
+
+    <header class="topbar">
+
+        <div>
+            <span class="eyebrow">
+                BARBER SHOP MANAGEMENT
+            </span>
+
+            <h1>
+                {% block page_title %}
+                    Boshqaruv markazi
+                {% endblock %}
+            </h1>
+        </div>
+
+
+        <div class="top-actions">
+
+            <a
+                class="pill"
+                href="{% url 'public_booking' %}"
+            >
+                ＋ Oldindan navbat
+            </a>
+
+
+            {% if request.user.is_authenticated %}
+
+                <!-- PROFIL -->
+                <a
+                    class="user-chip"
+                    href="{% url 'profile' %}"
+                    title="Profilim"
+                >
+
+                    <div class="user-avatar">
+
+                        {% if request.user.profile.photo %}
+
+                            <img
+                                src="{{ request.user.profile.photo.url }}"
+                                alt="Profil rasmi"
+                            >
+
+                        {% else %}
+
+                            {{ request.user.first_name|first|default:request.user.username|first|upper }}
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <span class="user-chip-name">
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </span>
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </header>
+
+
+    <!-- XABARLAR -->
+    {% for message in messages %}
+
+        <div class="toast {{ message.tags }}">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+
+    <!-- SAHIFA -->
+    {% block content %}
+    {% endblock %}
+
+</main>
+
+
+<script>
+    setTimeout(() => {
+        document
+            .querySelectorAll('.toast')
+            .forEach(x => x.classList.add('hide'));
+    }, 5000);
+</script>
+
+</body>
+</html>
