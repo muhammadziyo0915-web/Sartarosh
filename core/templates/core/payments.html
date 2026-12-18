@@ -1,1 +1,143 @@
-{% extends 'core/base.html' %}{% block page_title %}To‘lovlar{% endblock %}{% block content %}<div class="stats"><div class="stat accent"><span>Jami tushum</span><b>{{total|floatformat:0}} so‘m</b><small>UZS</small></div></div><div class="two-col"><form method="post" class="card form">{% csrf_token %}<h3>＋ To‘lov</h3><label>Mijoz<select name="customer" required>{% for x in customers %}<option value="{{x.id}}">{{x}}</option>{% endfor %}</select></label><label>Navbat<select name="appointment"><option value="">Tanlash shart emas</option>{% for x in appointments %}<option value="{{x.id}}">{{x.date|date:'d.m'}} {{x.start_time|time:'H:i'}} — {{x.customer}}</option>{% endfor %}</select></label><label>Summa (so‘m)<input name="amount" type="number" step="1000" required></label><label>Usul<select name="payment_method"><option value="cash">Naqd</option><option value="card">Karta</option><option value="click">Click</option><option value="payme">Payme</option></select></label><button class="primary">To‘lovni saqlash</button></form><section class="card table-card"><div class="table-wrap"><table><tr><th>Mijoz</th><th>Summa</th><th>Usul</th><th>Sana</th></tr>{% for x in items %}<tr><td>{{x.customer}}</td><td>{{x.amount|floatformat:0}} so‘m</td><td>{{x.get_payment_method_display}}</td><td>{{x.paid_at|date:'d.m.Y H:i'}}</td></tr>{% empty %}<tr><td colspan="4" class="empty">To‘lovlar yo‘q.</td></tr>{% endfor %}</table></div></section></div>{% endblock %}
+{% extends 'core/base.html' %}
+{% block page_title %}To‘lovlar{% endblock %}
+{% block content %}
+<div class="stats">
+    <div class="stat accent">
+        <span>Jami tushum</span>
+        <b>{{ total|floatformat:0 }} so‘m</b>
+        <small>UZS</small>
+    </div>
+    <div class="stat">
+        <span>Umumiy qarz</span>
+        <b>{{ total_debt|floatformat:0 }} so‘m</b>
+        <small>UZS</small>
+    </div>
+</div>
+
+<div class="two-col">
+    <form method="post" class="card form">
+        {% csrf_token %}
+        <h3>＋ To‘lov / Qarz</h3>
+
+        <label>Mijoz
+            <select name="customer" required>
+                {% for x in customers %}
+                    <option value="{{ x.id }}">{{ x }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>Navbat
+            <select name="appointment">
+                <option value="">Tanlash shart emas</option>
+                {% for x in appointments %}
+                    <option value="{{ x.id }}">{{ x.date|date:'d.m' }} {{ x.start_time|time:'H:i' }} — {{ x.customer }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>Yozuv turi
+            <select name="record_type">
+                <option value="cash">Oddiy to‘lov</option>
+                <option value="debt">Qarz qo‘shish</option>
+                <option value="payment">Qarz to‘lovi</option>
+            </select>
+        </label>
+
+        <label>Summa (so‘m)
+            <input name="amount" type="number" step="1000" required>
+        </label>
+
+        <label>Usul
+            <select name="payment_method">
+                <option value="cash">Naqd</option>
+                <option value="card">Karta</option>
+                <option value="click">Click</option>
+                <option value="payme">Payme</option>
+            </select>
+        </label>
+
+        <label>Izoh
+            <input name="note" type="text" placeholder="Masalan: qoldiq yoki to‘lov sababi">
+        </label>
+
+        <button class="primary">Saqlash</button>
+    </form>
+
+    <section class="card table-card">
+        <h3>Qarz daftar</h3>
+        <div class="table-wrap">
+            <table>
+                <tr>
+                    <th>Mijoz</th>
+                    <th>Qarz</th>
+                </tr>
+                {% for x in customer_debts %}
+                    <tr>
+                        <td>{{ x.customer }}</td>
+                        <td>{% if x.total > 0 %}{{ x.total|floatformat:0 }} so‘m{% else %}{{ x.total|floatformat:0 }} so‘m{% endif %}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2" class="empty">Qarzlar yo‘q.</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </section>
+</div>
+
+<section class="card table-card" style="margin-top: 1.5rem;">
+    <h3>Qarzlar va to‘lovlar tarixi</h3>
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>Mijoz</th>
+                <th>Yozuv</th>
+                <th>Summa</th>
+                <th>Izoh</th>
+                <th>Sana</th>
+            </tr>
+            {% for x in debt_items %}
+                <tr>
+                    <td>{{ x.customer }}</td>
+                    <td>{{ x.get_type_display }}</td>
+                    <td>{{ x.amount|floatformat:0 }} so‘m</td>
+                    <td>{{ x.note|default:'—' }}</td>
+                    <td>{{ x.created_at|date:'d.m.Y H:i' }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5" class="empty">Qarz daftari bo‘sh.</td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+</section>
+
+<section class="card table-card" style="margin-top: 1.5rem;">
+    <h3>To‘lovlar tarixi</h3>
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>Mijoz</th>
+                <th>Summa</th>
+                <th>Usul</th>
+                <th>Sana</th>
+            </tr>
+            {% for x in items %}
+                <tr>
+                    <td>{{ x.customer }}</td>
+                    <td>{{ x.amount|floatformat:0 }} so‘m</td>
+                    <td>{{ x.get_payment_method_display }}</td>
+                    <td>{{ x.paid_at|date:'d.m.Y H:i' }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4" class="empty">To‘lovlar yo‘q.</td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+</section>
+{% endblock %}

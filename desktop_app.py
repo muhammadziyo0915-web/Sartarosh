@@ -1,13 +1,12 @@
 import os
-import socket
 import subprocess
 import sys
+import threading
 import time
 import webbrowser
 from pathlib import Path
-
-
-LOCK_FILE = Path(__file__).resolve().parent / ".desktop_launcher.lock"
+import tkinter as tk
+from tkinter import ttk
 
 
 def find_project_root():
@@ -27,128 +26,99 @@ def find_project_root():
     return Path.cwd()
 
 
-def port_in_use(port: int) -> bool:
-    try:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-            sock.settimeout(0.5)
-            return sock.connect_ex(("127.0.0.1", port)) == 0
-    except OSError:
-        return False
+def start_process(cmd, cwd, env=None):
+    return subprocess.Popen(
+        cmd,
+        cwd=str(cwd),
+        env=env,
+        creationflags=subprocess.CREATE_NEW_CONSOLE if os.name == "nt" else 0,
+        shell=False,
+        stdout=None,
+        stderr=None,
+        stdin=None,
+    )
 
 
-def acquire_single_instance(lock_path: Path) -> bool:
-    try:
-        fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_RDWR)
-        os.close(fd)
-        return True
-    except FileExistsError:
-        return False
+class BarberAuraApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Barber Aura")
+        self.root.geometry("420x220")
+        self.root.resizable(False, False)
 
+        style = ttk.Style(root)
+        try:
+            style.theme_use("clam")
+        except Exception:
+            pass
 
-def release_single_instance(lock_path: Path):
-    try:
-        lock_path.unlink(missing_ok=True)
-    except Exception:
-        pass
+        self.project_root = find_project_root()
+        self.python_exe = Path(sys.executable).resolve()
+        if not self.python_exe.exists():
+            venv_py = self.project_root / ".venv" / "Scripts" / "python.exe"
+            if venv_py.exists():
+                self.python_exe = venv_py
 
+        self.server = None
+        self.bot = None
+        self.status_var = tk.StringVar(value="Ready")
+        self.active = False
 
-def start_process(title, cmd, cwd):
-    if os.name == "nt":
-        return subprocess.Popen(
-            cmd,
-            cwd=str(cwd),
-            creationflags=subprocess.CREATE_NEW_CONSOLE,
-            shell=False,
-            stdout=None,
-            stderr=None,
-            stdin=None,
-        )
-    return subprocess.Popen(cmd, cwd=str(cwd), shell=False)
+        title = tk.Label(root, text="Barber Aura CRM", font=("Segoe UI", 18, "bold"))
+        title.pack(pady=(18, 8))
+
+        info = tk.Label(root, text="Server va botni ishga tushirish uchun tugmani bosing.", font=("Segoe UI", 10))
+        info.pack(pady=(0, 8))
+
+        self.button = ttk.Button(root, text="Start Barber Aura", command=self.start_all)
+        self.button.pack(pady=(8, 10), ipadx=18, ipady=8)
+
+        status = tk.Label(root, textvariable=self.status_var, font=("Segoe UI", 10, "bold"), fg="#0b6b3a")
+        status.pack()
+
+    def start_all(self):
+        if self.active:
+            return
+
+        self.active = True
+        self.button.config(state="disabled")
+        self.status_var.set("Ishga tushirilmoqda...")
+
+        threading.Thread(target=self._run_services, daemon=True).start()
+
+    def _run_services(self):
+        try:
+            server_env = {**os.environ, "TELEGRAM_BOT_AUTOSTART": "0"}
+            self.server = start_process(
+                [str(self.python_exe), "manage.py", "runserver", "0.0.0.0:8000"],
+                self.project_root,
+                env=server_env,
+            )
+            time.sleep(2)
+            self.bot = start_process(
+                [str(self.python_exe), "bot.py"],
+                self.project_root,
+            )
+
+            try:
+                webbrowser.open("http://127.0.0.1:8000/")
+            except Exception:
+                pass
+
+            self.status_var.set("Server va bot ishlayapti. Login sahifasi ochildi.")
+            self.root.after(0, lambda: self.button.configure(text="Started"))
+            self.root.after(2000, self.root.destroy)
+
+        except Exception as exc:
+            self.status_var.set(f"Xatolik: {exc}")
+            self.button.config(state="normal")
+            self.active = False
 
 
 def main():
-    project_root = find_project_root()
-    lock_path = project_root / ".desktop_launcher.lock"
-
-    if not acquire_single_instance(lock_path):
-        if port_in_use(8000):
-            try:
-                webbrowser.open_new_tab("http://127.0.0.1:8000/")
-            except Exception:
-                pass
-            print("Barber Aura already running. Existing instance reused.")
-            return
-        release_single_instance(lock_path)
-        if not acquire_single_instance(lock_path):
-            print("Another Barber Aura instance is starting.")
-            return
-
-    python_exe = Path(sys.executable).resolve()
-    if not python_exe.exists():
-        venv_py = project_root / ".venv" / "Scripts" / "python.exe"
-        if venv_py.exists():
-            python_exe = venv_py
-
-    print(f"Project root: {project_root}")
-    print(f"Python: {python_exe}")
-
-    if not port_in_use(8000):
-        server = start_process(
-            "BARBER AURA SERVER",
-            [str(python_exe), "manage.py", "runserver", "0.0.0.0:8000"],
-            project_root,
-        )
-    else:
-        server = None
-
-    time.sleep(2)
-    if server is not None and server.poll() is None:
-        bot = start_process(
-            "BARBER AURA BOT",
-            [str(python_exe), "bot.py"],
-            project_root,
-        )
-    else:
-        bot = None
-
-    try:
-        webbrowser.open_new_tab("http://127.0.0.1:8000/")
-    except Exception:
-        pass
-
-    print("Barber Aura desktop launcher is running.")
-    print("Press Ctrl+C to stop server and bot.")
-
-    try:
-        while True:
-            if server is not None and server.poll() is not None:
-                break
-            time.sleep(1)
-    except KeyboardInterrupt:
-        pass
-    finally:
-        if server is not None and server.poll() is None:
-            print("Stopping services...")
-            try:
-                server.terminate()
-                server.wait(timeout=10)
-            except Exception:
-                try:
-                    server.kill()
-                except Exception:
-                    pass
-        if bot is not None and bot.poll() is None:
-            try:
-                bot.terminate()
-                bot.wait(timeout=10)
-            except Exception:
-                try:
-                    bot.kill()
-                except Exception:
-                    pass
-        release_single_instance(lock_path)
-        print("Stopped.")
-        sys.exit(0)
+    root = tk.Tk()
+    app = BarberAuraApp(root)
+    root.mainloop()
 
 
 if __name__ == "__main__":

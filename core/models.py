@@ -49,6 +49,9 @@ class Customer(models.Model):
     notify_minutes = models.PositiveIntegerField(default=60)
     birthday = models.DateField(null=True, blank=True)
     notes = models.TextField(blank=True)
+    last_birthday_wished_year = models.PositiveIntegerField(null=True, blank=True)
+    last_debt_reminded_date = models.DateField(null=True, blank=True)
+    last_retention_reminded_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -91,6 +94,8 @@ class Appointment(models.Model):
     price_snapshot = models.DecimalField(max_digits=12, decimal_places=0, default=0)
     duration_snapshot = models.PositiveIntegerField(default=60)
     reminder_sent = models.BooleanField(default=False)
+    rating_prompt_sent = models.BooleanField(default=False)
+    client_confirmed = models.BooleanField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -117,6 +122,21 @@ class Payment(models.Model):
     amount = models.DecimalField(max_digits=12, decimal_places=0)
     payment_method = models.CharField(max_length=20, choices=METHOD_CHOICES, default="cash")
     paid_at = models.DateTimeField(auto_now_add=True)
+
+class DebtLedger(models.Model):
+    TYPE_CHOICES = [("debt", "Qarz"), ("payment", "To‘lov"), ("adjustment", "Tuzatish")]
+    customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name="debt_entries")
+    appointment = models.ForeignKey(Appointment, on_delete=models.SET_NULL, null=True, blank=True, related_name="debt_entries")
+    amount = models.DecimalField(max_digits=12, decimal_places=0)
+    type = models.CharField(max_length=20, choices=TYPE_CHOICES, default="debt")
+    note = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.customer} — {self.get_type_display()} — {self.amount:,.0f} so‘m"
 
 class BarberSettlement(models.Model):
     barber = models.ForeignKey(Barber, on_delete=models.PROTECT, related_name="settlements")

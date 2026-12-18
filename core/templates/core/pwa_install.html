@@ -1,0 +1,11 @@
+{% load static %}
+<div id="pwa-banner" class="pwa-banner" role="region" aria-label="Ilovani o‘rnatish" hidden>
+    <img class="pwa-banner-icon" src="{% static 'core/pwa/icon-192.png' %}" alt="" width="36" height="36">
+    <div class="pwa-banner-text">
+        <b>Barber Aura ni ilova qilib o‘rnating</b>
+        <span id="pwa-banner-text">Ish stolida ikonka paydo bo‘ladi va alohida oynada ochiladi.</span>
+    </div>
+    <button type="button" class="pwa-install-btn" data-pwa-install>O‘rnatish</button>
+    <button type="button" class="pwa-close" id="pwa-close" aria-label="Yopish">×</button>
+</div>
+<script src="{% static 'core/pwa/pwa.js' %}" defer></script>

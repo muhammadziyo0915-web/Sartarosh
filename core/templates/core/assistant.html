@@ -1,1 +1,71 @@
-{% extends 'core/base.html' %}{% block page_title %}Mini Chat{% endblock %}{% block content %}<section class="chat-card card"><div class="chat-head"><div class="avatar big">✦</div><div><b>Aura Mini Assistant</b><span>Offline • tezkor yordamchi</span></div></div><div class="chat-body"><div class="bubble bot">Salom! 🤖 Men Barber Aura yordamchisiman. Xizmat, narx, navbat, barber, mijoz, daromad va xarajatlar haqida so‘rashingiz mumkin.</div>{% if answer %}<div class="bubble user">{{request.POST.prompt}}</div><div class="bubble bot">{{answer|linebreaksbr}}</div>{% endif %}</div><form method="post" class="chat-input">{% csrf_token %}<input name="prompt" placeholder="Savolingizni yozing..." required><button>➤</button></form></section>{% endblock %}
+{% extends 'core/base.html' %}
+{% block page_title %}Mini Chat{% endblock %}
+{% block content %}
+<section class="chat-card card">
+    <div class="chat-head" style="justify-content:space-between;">
+        <div style="display:flex;gap:12px;align-items:center;">
+            <div class="avatar big">✦</div>
+            <div>
+                <b>Aura AI Boshqaruv</b>
+                {% if gemini_enabled %}
+                    <span>Gemini AI ({{ gemini_model }}) • Jonli CRM boshqaruvi</span>
+                {% else %}
+                    <span>Offline rejim • Gemini ulash uchun .env ga GEMINI_API_KEY qo‘shing</span>
+                {% endif %}
+            </div>
+        </div>
+        {% if chat_history or pending_action %}
+            <form method="post" style="margin:0;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="clear">
+                <button type="submit" class="ghost">Tozalash</button>
+            </form>
+        {% endif %}
+    </div>
+
+    <div class="chat-body" id="chatBody">
+        <div class="bubble bot">
+            Salom! 🤖 Men Barber Aura AI yordamchisiman. Savol berishingiz yoki buyruq yozishingiz mumkin:
+            <br><small style="color:var(--muted);">Masalan: «Ertaga Alining bo‘sh vaqtlarini ko‘rsat», «Bugungi navbatlar», «Fade narxini 45000 qil», «Ijara uchun 300000 xarajat yoz»</small>
+        </div>
+        {% for msg in chat_history %}
+            <div class="bubble {% if msg.role == 'user' %}user{% else %}bot{% endif %}">
+                {{ msg.text|linebreaksbr }}
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if pending_action %}
+        <div style="margin:0 22px 16px;padding:16px;border-radius:16px;border:1px solid var(--accent);background:#171c12;">
+            <div style="font-weight:700;margin-bottom:8px;">⚠️ Tasdiqlash kutilmoqda: {{ pending_action.title }}</div>
+            <ul style="margin:0 0 14px 18px;padding:0;color:#d6dae2;font-size:13px;line-height:1.6;">
+                {% for line in pending_action.details %}
+                    <li>{{ line }}</li>
+                {% endfor %}
+            </ul>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <form method="post" style="margin:0;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="confirm">
+                    <button type="submit" class="primary">✅ Tasdiqlash</button>
+                </form>
+                <form method="post" style="margin:0;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="cancel_action">
+                    <button type="submit" class="ghost">❌ Bekor qilish</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+
+    <form method="post" class="chat-input">
+        {% csrf_token %}
+        <input name="prompt" placeholder="Buyruq yoki savolingizni yozing..." required autofocus>
+        <button type="submit">➤</button>
+    </form>
+</section>
+<script>
+    const cb = document.getElementById('chatBody');
+    if (cb) cb.scrollTop = cb.scrollHeight;
+</script>
+{% endblock %}

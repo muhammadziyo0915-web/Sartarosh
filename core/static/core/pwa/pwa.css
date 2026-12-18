@@ -1,0 +1,81 @@
+/* Barber Aura — ilovani o'rnatish banneri (PWA) */
+[hidden] { display: none !important; }
+
+.pwa-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 16px;
+    background: #14120c;
+    border-bottom: 1px solid #e5b84b;
+    color: #f5f2eb;
+    box-shadow: 0 10px 30px #0008;
+}
+
+.pwa-banner-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    flex: none;
+}
+
+.pwa-banner-text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+}
+
+.pwa-banner-text b {
+    font: 700 14px "Space Grotesk", "DM Sans", sans-serif;
+}
+
+.pwa-banner-text span {
+    font-size: 12px;
+    line-height: 1.4;
+    color: #9699a4;
+}
+
+.pwa-install-btn {
+    flex: none;
+    border: 0;
+    border-radius: 12px;
+    padding: 10px 16px;
+    background: linear-gradient(135deg, #f0c95c, #cfa035);
+    color: #090a0c;
+    font: 800 14px "DM Sans", sans-serif;
+    cursor: pointer;
+}
+
+.pwa-install-btn:hover { box-shadow: 0 10px 26px #e5b84b33; }
+.pwa-install-btn:focus-visible,
+.pwa-close:focus-visible { outline: 2px solid #e5b84b; outline-offset: 2px; }
+
+.pwa-close {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #252830;
+    border-radius: 10px;
+    background: #ffffff08;
+    color: #cfd2d8;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* Banner ochiq bo'lganda sahifa uning ostidan boshlansin */
+html.pwa-banner-on body { padding-top: var(--pwa-banner-h, 56px); }
+html.pwa-banner-on .sidebar { top: var(--pwa-banner-h, 56px); }
+html.pwa-banner-on .mobile-top { top: var(--pwa-banner-h, 56px); }
+
+@media (max-width: 760px) {
+    .pwa-banner { padding: 8px 12px; gap: 10px; }
+    .pwa-banner-text b { font-size: 13px; }
+}

@@ -1,0 +1,10 @@
+{% load static %}
+<link rel="manifest" href="{% url 'pwa_manifest' %}">
+<meta name="theme-color" content="#0b0d12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Barber Aura">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/png" sizes="192x192" href="{% static 'core/pwa/icon-192.png' %}">
+<link rel="apple-touch-icon" href="{% static 'core/pwa/apple-touch-icon.png' %}">
+<link rel="stylesheet" href="{% static 'core/pwa/pwa.css' %}?v=20261207l">

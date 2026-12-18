@@ -1,0 +1,242 @@
+{% extends 'core/base.html' %}
+
+{% block page_title %}Loyiha ishlash tartibi{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <span class="eyebrow">GUIDE • BARBER AURA</span>
+        <h2>Bu tizim <em>qanday ishlaydi?</em></h2>
+        <p>Barber, direktor va mijozlar uchun qulay ishlash mexanizmi. Asosiy maqsad — vaqtni boshqarish, navbatni to‘g‘ri qo‘yish va keladigan mijozlar bilan oson ishlash.</p>
+    </div>
+    <a class="primary" href="{% url 'dashboard' %}">⬅ Dashboard</a>
+</section>
+
+<div class="stats">
+    <div class="stat accent">
+        <span>1-qadam</span>
+        <b>Kirish</b>
+        <small>Login va parol bilan tizimga kirish</small>
+    </div>
+    <div class="stat">
+        <span>2-qadam</span>
+        <b>Navbat</b>
+        <small>Kelgan mijozlarni ko‘rish va boshqarish</small>
+    </div>
+    <div class="stat">
+        <span>3-qadam</span>
+        <b>Vaqt</b>
+        <small>Ish soati va dam olish vaqtini sozlash</small>
+    </div>
+    <div class="stat">
+        <span>4-qadam</span>
+        <b>Hisob</b>
+        <small>To‘lov, daromad va hisob-kitob nazorati</small>
+    </div>
+</div>
+
+<div class="two-col">
+    <section class="card">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">KIRISH</span>
+                <h3>1. Tizimga kirish</h3>
+            </div>
+        </div>
+        <div class="notice">
+            <b>Login</b>
+            <span>Direktor yoki barber uchun berilgan username bilan kiring.</span>
+        </div>
+        <div class="notice">
+            <b>Parol</b>
+            <span>Avval berilgan parol bilan kiriladi. Keyin profilga o‘tib shaxsiy ma’lumotlarni kiritishingiz mumkin.</span>
+        </div>
+        <div class="notice">
+            <b>Profil</b>
+            <span>Profil bo‘limida ism, telefon, Telegram chat ID va rasmingizni yuklashingiz mumkin.</span>
+        </div>
+    </section>
+
+    <section class="card dark-card">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">STICKERS</span>
+                <h3>Asosiy belgilar</h3>
+            </div>
+        </div>
+        <div class="benefit">✅ Dashboard — umumiy ko‘rinish</div>
+        <div class="benefit">📅 Navbatlar — kelgan mijozlar</div>
+        <div class="benefit">💈 Barber kabineti — o‘zingizga tegishli ish</div>
+        <div class="benefit">💸 Hisob-kitob — to‘lov va daromad</div>
+        <div class="benefit">🤖 Telegram — bildirishnomalar</div>
+    </section>
+</div>
+
+<section class="card">
+    <div class="section-head">
+        <div>
+            <span class="eyebrow">DASHBOARD</span>
+            <h3>2. Dashboard nima ko‘rsatadi?</h3>
+        </div>
+    </div>
+    <div class="mini-grid">
+        <div>
+            <b>Bugungi navbat</b>
+            <span>Bugun nechta mijoz kelishi ko‘rinadi.</span>
+        </div>
+        <div>
+            <b>Tushum</b>
+            <span>Kunlik va oylik tushum ko‘rsatiladi.</span>
+        </div>
+        <div>
+            <b>Hisob-kitob</b>
+            <span>Barber uchun to‘lanishi kerak bo‘lgan summa ko‘rinadi.</span>
+        </div>
+        <div>
+            <b>Yaqin navbatlar</b>
+            <span>Kelgusi vaqtlardagi navbatlar ro‘yxati.</span>
+        </div>
+        <div>
+            <b>Mijozlar</b>
+            <span>Ilk ma’lumotlar va mijozlar statistikasi.</span>
+        </div>
+        <div>
+            <b>Xizmatlar</b>
+            <span>Qaysi xizmatlar faol bo‘lishi ko‘rinadi.</span>
+        </div>
+    </div>
+</section>
+
+<div class="two-col">
+    <section class="card">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">NAVBAT</span>
+                <h3>3. Navbatlarni boshqarish</h3>
+            </div>
+        </div>
+        <div class="notice">
+            <b>Navbatlar sahifasi</b>
+            <span>Bu bo‘limda barcha kelgan mijozlar, vaqtlar va ma’lumotlar ko‘rinadi.</span>
+        </div>
+        <div class="notice">
+            <b>Status o‘zgartirish</b>
+            <span>Navbatni “waiting”, “confirmed”, “progress”, “done” yoki “cancelled” holatiga o‘tkazishingiz mumkin.</span>
+        </div>
+        <div class="notice">
+            <b>Telegram xabari</b>
+            <span>Yangi qabul qilingan yoki o‘zgargan navbat haqida bildiruvchilar avtomatik keladi.</span>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">VAQT</span>
+                <h3>4. Ish vaqti</h3>
+            </div>
+        </div>
+        <div class="notice">
+            <b>Ish kunlari</b>
+            <span>Qaysi kunlarda ishlashni belgilash mumkin.</span>
+        </div>
+        <div class="notice">
+            <b>Ish soatlari</b>
+            <span>Qachon boshlash va qachon tugash belgilanishi mumkin.</span>
+        </div>
+        <div class="notice">
+            <b>Vaqt yopish</b>
+            <span>Agar sababi bo‘lsa, ma’lum vaqtni yopish mumkin. Bu vaqt avtomatik tark etiladi.</span>
+        </div>
+    </section>
+</div>
+
+<div class="two-col">
+    <section class="card">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">XIZMAT</span>
+                <h3>5. Xizmatlar va narxlar</h3>
+            </div>
+        </div>
+        <div class="notice">
+            <b>Xizmatlar ro‘yxati</b>
+            <span>Qaysi xizmatlar mavjud, ularning narxi va davomiyligi ko‘rinadi.</span>
+        </div>
+        <div class="notice">
+            <b>Rasm va tavsif</b>
+            <span>Har bir xizmatga rasmlar va qisqacha tavsif qo‘shilishi mumkin.</span>
+        </div>
+        <div class="notice">
+            <b>Faollik</b>
+            <span>Biror xizmatni vaqtincha yashirish yoki qayta faollashtirish mumkin.</span>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">MIJOZ</span>
+                <h3>6. Mijoz bilan ishlash</h3>
+            </div>
+        </div>
+        <div class="notice">
+            <b>Mijozlar ro‘yxati</b>
+            <span>Barcha mijozlar, telefon raqamlari va eski navbatlari ko‘rinadi.</span>
+        </div>
+        <div class="notice">
+            <b>Telegram bog‘lanish</b>
+            <span>Telegram orqali mijozga eslatma va bildirishnoma jo‘natish mumkin.</span>
+        </div>
+        <div class="notice">
+            <b>Eslatmalar</b>
+            <span>Mijoz haqida qo‘shimcha izoh yoki ma’lumot saqlanishi mumkin.</span>
+        </div>
+    </section>
+</div>
+
+<section class="card">
+    <div class="section-head">
+        <div>
+            <span class="eyebrow">TO‘LOV</span>
+            <h3>7. To‘lov va hisob-kitob</h3>
+        </div>
+    </div>
+    <div class="benefit">💵 Har bir to‘lov yozuvi saqlanadi.</div>
+    <div class="benefit">💸 Barberning joriy hisob-kitobi avtomatik hisoblanadi.</div>
+    <div class="benefit">📊 Daromad va xarajatlar statistikasi ko‘rinadi.</div>
+    <div class="benefit">📈 Qaysi xizmat ko‘proq pul keltirishi ko‘rsatiladi.</div>
+</section>
+
+<section class="card">
+    <div class="section-head">
+        <div>
+            <span class="eyebrow">YANGILIK</span>
+            <h3>8. Telegram xabarlari</h3>
+        </div>
+    </div>
+    <div class="notice">
+        <b>Nima keladi?</b>
+        <span>Yangi navbat, bekor qilingan navbat, vaqti o‘zgargan holatlar yoki avtomatik eslatmalar Telegram orqali keladi.</span>
+    </div>
+    <div class="notice">
+        <b>Nimaga kerak?</b>
+        <span>Ushbu xabarlar orqali siz navbatni noto‘g‘ri tashlab yubormaysiz va mijozga tezkor javob berishingiz mumkin.</span>
+    </div>
+</section>
+
+<section class="card">
+    <div class="section-head">
+        <div>
+            <span class="eyebrow">QISQACHA</span>
+            <h3>9. Umumiy ishlash prinsipi</h3>
+        </div>
+    </div>
+    <div class="quick-links">
+        <a href="#">1. Mijoz navbatga yoziladi</a>
+        <a href="#">2. Barber vaqti tekshiriladi</a>
+        <a href="#">3. Navbat statusi belgilanadi</a>
+        <a href="#">4. To‘lov va eslatma avtomatik ishlaydi</a>
+    </div>
+</section>
+{% endblock %}

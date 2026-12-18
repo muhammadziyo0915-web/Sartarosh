@@ -1,1 +1,159 @@
-{% extends 'core/base.html' %}{% block page_title %}Navbatlar{% endblock %}{% block content %}<div class="section-head"><div><span class="eyebrow">APPOINTMENTS</span><h2>Navbatlar kalendari</h2></div><a class="primary" href="{% url 'public_booking' %}">＋ Yangi navbat</a></div><form class="filter card" method="get"><label>Sana<input type="date" name="date" value="{{date_filter}}"></label><button class="ghost">Ko‘rsatish</button><a class="ghost" href="{% url 'appointments' %}">Barchasi</a></form><div class="card table-card"><div class="table-wrap"><table><thead><tr><th>Sana</th><th>Vaqt</th><th>Mijoz</th><th>Sartarosh</th><th>Xizmat</th><th>Summa</th><th>Status</th><th></th></tr></thead><tbody>{% for x in items %}<tr><td>{{x.date|date:'d.m.Y'}}</td><td><b>{{x.start_time|time:'H:i'}}–{{x.end_time|time:'H:i'}}</b></td><td>{{x.customer}}</td><td>{{x.barber}}</td><td>{{x.service.name}}</td><td>{{x.price_snapshot|floatformat:0}} so‘m</td><td><span class="status {{x.status}}">{{x.get_status_display}}</span></td><td><form method="post" action="{% url 'appointment_status' x.id %}">{% csrf_token %}<select name="status" onchange="this.form.submit()"><option value="{{x.status}}">O‘zgartirish</option><option value="confirmed">Tasdiqlash</option><option value="progress">Jarayonda</option><option value="done">Tugallandi</option><option value="cancelled">Bekor</option></select></form></td></tr>{% empty %}<tr><td colspan="8" class="empty">Navbatlar topilmadi.</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}
+{% extends 'core/base.html' %}
+{% block page_title %}Navbatlar{% endblock %}
+{% block content %}
+<div class="section-head">
+    <div>
+        <span class="eyebrow">APPOINTMENTS</span>
+        <h2>Navbatlar kalendari</h2>
+    </div>
+    <a class="primary" href="{% url 'public_booking' %}">＋ Yangi navbat</a>
+</div>
+
+<form class="filter card" method="get">
+    <label>Sana<input type="date" name="date" value="{{ date_filter }}"></label>
+    <button class="ghost">Ko‘rsatish</button>
+    <a class="ghost" href="{% url 'appointments' %}">Barchasi</a>
+</form>
+
+{% if timelines %}
+<section class="card" style="margin-bottom:18px;">
+    <div class="section-head" style="margin-bottom:12px;">
+        <div>
+            <span class="eyebrow">SOATBAY JADVAL • {{ timeline_date|date:'d.m.Y' }}</span>
+            <h3>Sartaroshlar bandligi</h3>
+        </div>
+    </div>
+    <div style="display:grid;gap:12px;">
+        {% for row in timelines %}
+            <div class="timeline-row">
+                <b style="min-width:140px;">💈 {{ row.barber }}</b>
+                <div class="tl-strip">
+                    {% for s in row.slots %}
+                        <span class="tl-chip {{ s.state }}" title="{{ s.time }} — {{ s.label }}">
+                            {{ s.time }}
+                        </span>
+                    {% empty %}
+                        <span class="muted">Jadval yo‘q</span>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<div class="card table-card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Sana</th>
+                    <th>Vaqt</th>
+                    <th>Mijoz</th>
+                    <th>Sartarosh</th>
+                    <th>Xizmat</th>
+                    <th>Summa</th>
+                    <th>Status</th>
+                    <th>To‘lov</th>
+                    <th>Holat</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for x in items %}
+                    <tr>
+                        <td>{{ x.date|date:'d.m.Y' }}</td>
+                        <td><b>{{ x.start_time|time:'H:i' }}–{{ x.end_time|time:'H:i' }}</b></td>
+                        <td>{{ x.customer }}</td>
+                        <td>{{ x.barber }}</td>
+                        <td>{{ x.service.name }}</td>
+                        <td>{{ x.price_snapshot|floatformat:0 }} so‘m</td>
+                        <td>
+                            <span class="status {{ x.status }}">{{ x.get_status_display }}</span>
+                            {% if x.client_confirmed %}
+                                <small style="display:block;color:var(--ok);font-size:11px;">✓ Mijoz tasdiqladi</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if x.id in paid_ids %}
+                                <span class="status done">✓ To‘langan</span>
+                            {% else %}
+                                <button
+                                    type="button"
+                                    class="ghost btn-sm"
+                                    data-pay-url="{% url 'appointment_quick_pay' x.id %}"
+                                    data-customer="{{ x.customer|escape }}"
+                                    data-amount="{{ x.price_snapshot|floatformat:0 }}"
+                                    onclick="openPayModal(this)"
+                                >💳 To‘lov / Qarz</button>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'appointment_status' x.id %}">
+                                {% csrf_token %}
+                                <select name="status" onchange="this.form.submit()">
+                                    <option value="{{ x.status }}">O‘zgartirish</option>
+                                    <option value="confirmed">Tasdiqlash</option>
+                                    <option value="progress">Jarayonda</option>
+                                    <option value="done">Tugallandi</option>
+                                    <option value="cancelled">Bekor</option>
+                                </select>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="9" class="empty">Navbatlar topilmadi.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="payModal" class="modal-bg" style="display:none">
+    <div class="modal-box">
+        <h3>💳 Tezkor to‘lov / qarz</h3>
+        <p id="payCustomerText"></p>
+        <form id="payForm" method="post" class="form">
+            {% csrf_token %}
+            <label>Amal turi
+                <select name="pay_kind">
+                    <option value="payment">To‘lov qabul qilish (va Tugallandi)</option>
+                    <option value="debt">Qarzga yozish</option>
+                </select>
+            </label>
+            <label>Summa (so‘m)
+                <input name="amount" id="payAmountInput" type="number" min="1000" step="1000" required>
+            </label>
+            <label>Usul
+                <select name="payment_method">
+                    <option value="cash">Naqd</option>
+                    <option value="card">Karta</option>
+                    <option value="click">Click</option>
+                    <option value="payme">Payme</option>
+                </select>
+            </label>
+            <label>Izoh (ixtiyoriy)
+                <input name="note" type="text" placeholder="Izoh...">
+            </label>
+            <div class="modal-actions">
+                <button type="button" class="ghost" onclick="closePayModal()">Bekor</button>
+                <button type="submit" class="primary">Saqlash</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openPayModal(btn){
+    document.getElementById('payForm').action = btn.dataset.payUrl;
+    document.getElementById('payCustomerText').textContent = btn.dataset.customer + ' — ' + btn.dataset.amount + ' so‘m';
+    document.getElementById('payAmountInput').value = btn.dataset.amount;
+    document.getElementById('payModal').style.display = 'flex';
+}
+function closePayModal(){
+    document.getElementById('payModal').style.display = 'none';
+}
+document.getElementById('payModal').addEventListener('click', function(e){
+    if(e.target === this) closePayModal();
+});
+</script>
+{% endblock %}

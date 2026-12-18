@@ -1,1 +1,124 @@
-{% extends 'core/base.html' %}{% block page_title %}Oldindan navbat{% endblock %}{% block content %}<div class="booking-hero"><span class="eyebrow">ONLINE BOOKING</span><h2>O‘zingizga qulay vaqtni <em>band qiling.</em></h2><p>Xizmat → barber → sana → vaqt. Band vaqtlar tanlanmaydi.</p></div><form method="post" class="booking-grid">{% csrf_token %}<section class="card booking-form"><div class="section-head"><h3>1. Mijoz</h3><span class="step">01</span></div><div class="form-grid"><label>Ism<input name="first_name" required></label><label>Familiya<input name="last_name"></label><label>Telefon<input name="phone" required></label><label>Telegram Chat ID<input name="telegram_chat_id"></label></div><div class="section-head"><h3>2. Xizmat & sartarosh</h3><span class="step">02</span></div><div class="form-grid"><label>Xizmat<select name="service" required>{% for x in services %}<option value="{{x.id}}">{{x.name}} — {{x.price|floatformat:0}} so‘m • {{x.duration}} min</option>{% endfor %}</select></label><label>Sartarosh<select name="barber" required>{% for x in barbers %}<option value="{{x.id}}">{{x}}</option>{% endfor %}</select></label></div><div class="section-head"><h3>3. Sana & vaqt</h3><span class="step">03</span></div><div class="form-grid"><label>Sana<input name="date" type="date" min="{{today|date:'Y-m-d'}}" required></label><label>Vaqt<input name="start_time" type="time" required></label></div><label>Izoh<textarea name="notes" rows="3"></textarea></label><button class="primary big">✦ Navbatni tasdiqlash</button></section><aside class="booking-side"><div class="card dark-card"><span class="eyebrow">BARBER AURA</span><h3>Bo‘sh vaqtlar real tekshiriladi.</h3><p>Bir vaqtni ikki mijoz ololmaydi. Barber vaqtini yopsa, u ham avtomatik band bo‘ladi.</p></div></aside></form>{% endblock %}
+{% extends 'core/base.html' %}
+{% block page_title %}Oldindan navbat{% endblock %}
+{% block content %}
+<div class="booking-hero">
+    <div>
+        <span class="eyebrow">ONLINE BOOKING</span>
+        <h2>O‘zingizga qulay vaqtni <em>band qiling.</em></h2>
+        <p>Xizmat → sartarosh → sana → bo‘sh vaqt tugmasini tanlang.</p>
+    </div>
+</div>
+
+<form method="post" class="booking-grid">
+    {% csrf_token %}
+    <section class="card booking-form">
+        <div class="section-head">
+            <h3>1. Mijoz</h3>
+            <span class="step">01</span>
+        </div>
+        <div class="form-grid">
+            <label>Ism<input name="first_name" required placeholder="Ismingiz"></label>
+            <label>Familiya<input name="last_name" placeholder="Ixtiyoriy"></label>
+            <label>Telefon<input name="phone" required placeholder="+998901234567"></label>
+            <label>Telegram Chat ID <small class="muted">(eslatma va baholash uchun, ixtiyoriy)</small><input name="telegram_chat_id" placeholder="Ixtiyoriy"></label>
+        </div>
+
+        <div class="section-head">
+            <h3>2. Xizmat & sartarosh</h3>
+            <span class="step">02</span>
+        </div>
+        <div class="form-grid">
+            <label>Xizmat
+                <select name="service" id="bkService" required>
+                    {% for x in services %}
+                        <option value="{{ x.id }}">{{ x.name }} — {{ x.price|floatformat:0 }} so‘m • {{ x.duration }} min</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Sartarosh
+                <select name="barber" id="bkBarber" required>
+                    {% for x in barbers %}
+                        <option value="{{ x.id }}">{{ x }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </div>
+
+        <div class="section-head">
+            <h3>3. Sana & bo‘sh vaqt</h3>
+            <span class="step">03</span>
+        </div>
+        <div class="form-grid">
+            <label>Sana<input name="date" id="bkDate" type="date" min="{{ today|date:'Y-m-d' }}" value="{{ today|date:'Y-m-d' }}" required></label>
+            <label>Tanlangan vaqt<input name="start_time" id="bkTime" type="time" required readonly placeholder="Pastdan tanlang"></label>
+        </div>
+
+        <div>
+            <div class="muted" style="font-size:12px;margin-bottom:8px;">Bo‘sh vaqtlar (tanlang):</div>
+            <div id="slotContainer" class="slot-grid">
+                <span class="muted">Vaqtlar yuklanmoqda...</span>
+            </div>
+        </div>
+
+        <label>Izoh<textarea name="notes" rows="2" placeholder="Qo‘shimcha istaklar (ixtiyoriy)"></textarea></label>
+        <button class="primary big" type="submit">✦ Navbatni tasdiqlash</button>
+    </section>
+
+    <aside class="booking-side">
+        <div class="card dark-card">
+            <span class="eyebrow">BARBER AURA</span>
+            <h3>Jonli bo‘sh vaqtlar.</h3>
+            <p class="muted">Bir vaqtni ikki mijoz ololmaydi. Sartarosh vaqtini yopsa yoki band bo‘lsa, u ro‘yxatdan avtomatik olib tashlanadi.</p>
+            {% if TELEGRAM_BOT_LINK %}
+                <hr>
+                <p class="muted" style="font-size:13px;">Telegram orqali ham navbat olish, eslatma va baholash olishingiz mumkin:</p>
+                <a class="ghost" style="margin-top:10px;width:100%;" href="{{ TELEGRAM_BOT_LINK }}" target="_blank" rel="noopener noreferrer">🤖 Telegram botda ochish</a>
+            {% endif %}
+        </div>
+    </aside>
+</form>
+
+<script>
+(function(){
+    const svc = document.getElementById('bkService');
+    const bar = document.getElementById('bkBarber');
+    const dt = document.getElementById('bkDate');
+    const tm = document.getElementById('bkTime');
+    const box = document.getElementById('slotContainer');
+
+    async function loadSlots(){
+        if(!svc || !bar || !dt || !box) return;
+        tm.value = '';
+        box.innerHTML = '<span class="muted">Bo‘sh vaqtlar tekshirilmoqda...</span>';
+        try {
+            const url = `{% url 'available_slots_api' %}?service=${encodeURIComponent(svc.value)}&barber=${encodeURIComponent(bar.value)}&date=${encodeURIComponent(dt.value)}`;
+            const res = await fetch(url);
+            const data = await res.json();
+            if(!data.slots || !data.slots.length){
+                box.innerHTML = `<span class="muted">${data.message || 'Bu kunda bo‘sh vaqt yo‘q.'}</span>`;
+                return;
+            }
+            box.innerHTML = '';
+            data.slots.forEach((slot, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'slot-btn' + (idx === 0 ? ' active' : '');
+                btn.textContent = slot;
+                if(idx === 0) tm.value = slot;
+                btn.addEventListener('click', () => {
+                    box.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    tm.value = slot;
+                });
+                box.appendChild(btn);
+            });
+        } catch(e){
+            box.innerHTML = '<span class="muted">Vaqtlarni yuklab bo‘lmadi.</span>';
+        }
+    }
+
+    [svc, bar, dt].forEach(el => el && el.addEventListener('change', loadSlots));
+    loadSlots();
+})();
+</script>
+{% endblock %}

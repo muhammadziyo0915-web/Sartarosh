@@ -9,7 +9,8 @@
 
     <title>Barber Aura CRM</title>
 
-    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=20261207r">
+    {% include 'core/pwa_head.html' %}
 
     <style>
         /* ===== PROFIL AVATAR ===== */
@@ -39,13 +40,13 @@
             align-items: center;
             justify-content: center;
 
-            background: linear-gradient(135deg, #1e293b, #334155);
-            color: #ffffff;
+            background: linear-gradient(135deg, #211b0d, #171920);
+            color: var(--accent);
 
             font-size: 15px;
             font-weight: 700;
 
-            border: 2px solid rgba(255,255,255,.15);
+            border: 2px solid rgba(229,184,75,.45);
             box-shadow: 0 4px 15px rgba(0,0,0,.25);
         }
 
@@ -77,6 +78,8 @@
 
 <body>
 
+{% include 'core/pwa_install.html' %}
+
 <div class="ambient a1"></div>
 <div class="ambient a2"></div>
 
@@ -92,7 +95,7 @@
 
     <b>✂️ BARBER AURA</b>
 
-    <a class="icon-btn" href="{% url 'public_booking' %}">
+    <a class="icon-btn" href="{% url 'public_booking' %}" title="Online bron">
         ＋
     </a>
 </div>
@@ -123,6 +126,11 @@
             <a href="{% if role == 'barber' %}{% url 'barber_appointments' %}{% else %}{% url 'appointments' %}{% endif %}">
                 ◷
                 <span>Navbatlar</span>
+            </a>
+
+            <a href="{% url 'guide' %}">
+                📘
+                <span>Qo‘llanma</span>
             </a>
 
         {% endif %}
@@ -192,10 +200,6 @@
 
     <div class="side-bottom">
 
-        <a href="/admin/">
-            ⚙️ Admin
-        </a>
-
         {% if request.user.is_authenticated %}
 
             <a href="{% url 'logout' %}">
@@ -235,30 +239,27 @@
 
         <div class="top-actions">
 
-            <a
-                class="pill"
-                href="{% url 'public_booking' %}"
-            >
-                ＋ Oldindan navbat
-            </a>
-
             {% if TELEGRAM_BOT_LINK %}
                 <a
                     class="pill ghost"
                     href="{{ TELEGRAM_BOT_LINK }}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    title="Telegram botga kirish"
+                    title="Telegram botga o‘tish"
                 >
-                    🤖 Bot
+                    🤖 Botga o‘tish
                 </a>
             {% endif %}
 
             {% if request.user.is_authenticated and IS_DIRECTOR %}
-                <form method="post" action="{% url 'bot_toggle' %}" style="display:inline;">
+                <form method="post" action="{% url 'bot_toggle' %}" style="display:inline;margin:0;">
                     {% csrf_token %}
-                    <button class="pill {% if BOT_IS_RUNNING %}secondary{% else %}primary{% endif %}" type="submit" title="Telegram botni yoqish/o‘chirish">
-                        {% if BOT_IS_RUNNING %}⏹ Off{% else %}▶ On{% endif %}
+                    <button
+                        class="{% if BOT_IS_RUNNING %}ghost{% else %}pill{% endif %}"
+                        type="submit"
+                        title="Telegram botni ishga tushirish yoki to‘xtatish"
+                    >
+                        {% if BOT_IS_RUNNING %}⏹ Botni to‘xtatish{% else %}▶ Botni ishga tushirish{% endif %}
                     </button>
                 </form>
             {% endif %}
